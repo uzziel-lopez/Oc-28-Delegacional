@@ -2,6 +2,8 @@
 
 Aplicacion web para analisis operativo de volumen alto de registros medicos usando Parquet, DuckDB y Flask. El sistema permite filtrar, visualizar indicadores delegacionales y exportar resultados a Excel.
 
+Este repositorio es una version de ejemplo para mostrar como se desarrollo la solucion. Por privacidad no se publica el dataset real de 21 millones de registros, ya que contiene informacion sensible. El archivo Parquet incluido aqui es un dataset demo con datos de muestra.
+
 ## Caracteristicas
 
 - Procesamiento de volumen alto de registros en archivo Parquet.
@@ -106,4 +108,5 @@ OC28Delegacional/
 ## Notas
 
 - Este repositorio esta preparado para uso tecnico y demostracion funcional.
-- Para publicacion abierta, revisa que no existan datos sensibles en el archivo parquet.
+- El dataset real de produccion no se incluye por privacidad y confidencialidad.
+- El parquet de este repositorio es de ejemplo y contiene datos demo.

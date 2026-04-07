@@ -1,6 +1,14 @@
-# Dashboard Delegacional (Flask + DuckDB)
+# Dashboard Web - Analisis de Registros Medicos
 
-Dashboard web para analisis de registros medicos con consultas sobre Parquet, filtros combinables y exportaciones a Excel.
+Aplicacion web para analisis operativo de volumen alto de registros medicos usando Parquet, DuckDB y Flask. El sistema permite filtrar, visualizar indicadores delegacionales y exportar resultados a Excel.
+
+## Caracteristicas
+
+- Procesamiento de volumen alto de registros en archivo Parquet.
+- Filtros combinables por UMF, periodo, servicio, equipo, turno, sexo y rangos clinicos.
+- Vista delegacional con graficas por UMF, equipo y evolucion mensual.
+- Tabla paginada para consulta de registros detallados.
+- Exportaciones a Excel para reportes filtrados y dashboards estadisticos.
 
 ## Stack
 
@@ -9,14 +17,21 @@ Dashboard web para analisis de registros medicos con consultas sobre Parquet, fi
 - DuckDB
 - Pandas / PyArrow
 - OpenPyXL
+- Chart.js
+
+## Requisitos
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Configuracion
 
 Variables de entorno opcionales:
 
-- `PARQUET_FILE`: ruta absoluta o relativa del archivo parquet
-- `PORT`: puerto del servidor (default `8081`)
-- `DEBUG`: `true/false` (default `true`)
+- `PARQUET_FILE`: ruta del archivo parquet (default: `./data/datos_consolidados.parquet`)
+- `PORT`: puerto del servidor (default: `8081`)
+- `DEBUG`: `true` o `false` (default: `true`)
 
 Ejemplo:
 
@@ -24,7 +39,9 @@ Ejemplo:
 PARQUET_FILE="./data/datos_consolidados.parquet" PORT=8081 DEBUG=true python3 app.py
 ```
 
-## Instalacion
+## Uso
+
+1) Crear entorno virtual e instalar dependencias:
 
 ```bash
 python3 -m venv .venv
@@ -32,7 +49,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Ejecucion
+2) Iniciar la aplicacion:
 
 ```bash
 ./start.sh
@@ -44,11 +61,11 @@ o
 python3 app.py
 ```
 
-Abrir en navegador:
+3) Abrir en navegador:
 
-- `http://localhost:8081`
+`http://localhost:8081`
 
-## Estructura
+## Estructura del proyecto
 
 ```text
 OC28Delegacional/
@@ -57,6 +74,8 @@ OC28Delegacional/
 ├── config.py
 ├── db.py
 ├── query_filters.py
+├── data/
+│   └── datos_consolidados.parquet
 ├── routes/
 │   ├── core.py
 │   ├── analytics_summary.py
@@ -65,15 +84,26 @@ OC28Delegacional/
 │   └── exports.py
 ├── services/
 │   └── exports/
-│       ├── dashboard_estadistico_generator.py
+│       ├── report_generator.py
 │       ├── excel_prestador_generator.py
-│       └── report_generator.py
+│       └── dashboard_estadistico_generator.py
 ├── static/
-│   ├── css/
-│   └── js/
 ├── templates/
-├── data/
-│   └── datos_consolidados.parquet
 ├── requirements.txt
 └── start.sh
 ```
+
+## Endpoints principales
+
+- `GET /api/info`
+- `GET /api/estadisticas`
+- `GET /api/registros`
+- `GET /api/umf_por_equipo`
+- `GET /api/acciones_mensuales`
+- `POST /api/generar_reporte`
+- `POST /api/dashboard_estadistico`
+
+## Notas
+
+- Este repositorio esta preparado para uso tecnico y demostracion funcional.
+- Para publicacion abierta, revisa que no existan datos sensibles en el archivo parquet.

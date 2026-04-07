@@ -1,0 +1,331 @@
+/* ========== ACORDEÓN DE PRESTADORES - DISEÑO MODERNO ========== */
+
+.prestador-accordion-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.prestador-accordion-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.prestador-accordion-card.expanded {
+    border-color: var(--primary);
+}
+
+.prestador-accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, rgba(0, 168, 89, 0.05) 0%, rgba(0, 168, 89, 0.02) 100%);
+    transition: all 0.2s ease;
+}
+
+.prestador-accordion-header:hover {
+    background: linear-gradient(135deg, rgba(0, 168, 89, 0.1) 0%, rgba(0, 168, 89, 0.05) 100%);
+}
+
+.prestador-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.prestador-nombre {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.prestador-icon {
+    font-size: 1.5rem;
+}
+
+.prestador-nombre h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.prestador-stats-preview {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.stat-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: rgba(0, 168, 89, 0.1);
+    color: var(--primary);
+    border: 1px solid rgba(0, 168, 89, 0.3);
+}
+
+.stat-badge.stat-total {
+    background: rgba(0, 168, 89, 0.15);
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+.stat-badge.stat-claves {
+    background: rgba(14, 165, 233, 0.1);
+    color: #0EA5E9;
+    border-color: rgba(14, 165, 233, 0.3);
+}
+
+.stat-badge.stat-servicios {
+    background: rgba(245, 158, 11, 0.1);
+    color: #F59E0B;
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.accordion-arrow {
+    font-size: 1.2rem;
+    color: var(--primary);
+    transition: transform 0.3s ease;
+    user-select: none;
+}
+
+.prestador-accordion-body {
+    padding: 1.5rem;
+    background: var(--bg-main);
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+
+    to {
+        opacity: 1;
+        max-height: 2000px;
+    }
+}
+
+/* ========== GRID PRINCIPAL 2x3 ========== */
+
+.prestador-main-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+@media (max-width: 1400px) {
+    .prestador-main-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .prestador-main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.data-block {
+    background: var(--bg-card);
+    padding: 1.25rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.data-block-wide {
+    grid-column: span 2;
+}
+
+@media (max-width: 1400px) {
+    .data-block-wide {
+        grid-column: span 1;
+    }
+}
+
+.data-block h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.scrollable-content {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.scrollable-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollable-content::-webkit-scrollbar-track {
+    background: var(--bg-hover);
+    border-radius: 3px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 3px;
+}
+
+/* ========== TABLAS DE DATOS ========== */
+
+.data-table {
+    width: 100%;
+    font-size: 0.9rem;
+    border-collapse: collapse;
+}
+
+.data-table thead th {
+    background: var(--bg-hover);
+    padding: 0.65rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.data-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.2s ease;
+}
+
+.data-table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.data-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.data-table td {
+    padding: 0.65rem;
+}
+
+.data-table td strong {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.text-right {
+    text-align: right;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.text-muted {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ========== GRÁFICO DE BARRAS ========== */
+
+.chart-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 180px;
+    padding: 1rem 0.5rem 0.5rem;
+    background: linear-gradient(180deg, rgba(0, 168, 89, 0.05) 0%, transparent 100%);
+    border-radius: 8px;
+}
+
+.bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 1;
+    max-width: 60px;
+}
+
+.bar {
+    width: 100%;
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-light) 100%);
+    border-radius: 4px 4px 0 0;
+    min-height: 20px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 -2px 8px rgba(0, 168, 89, 0.3);
+}
+
+.bar:hover {
+    transform: scaleY(1.05);
+    filter: brightness(1.1);
+}
+
+.bar-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.bar-value {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* ========== DROPDOWN DE SERVICIOS ========== */
+
+.dropdown-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.month-selector {
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.month-selector:hover {
+    border-color: var(--primary);
+}
+
+.month-selector:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.1);
+}
+
+.servicios-mes-content {
+    min-height: 100px;
+    padding: 1rem;
+    background: var(--bg-hover);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.servicios-mes-content table {
+    margin: 0;
+}
+
+.servicios-mes-content p {
+    margin: 1rem 0;
+    text-align: center;
+}

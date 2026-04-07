@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMSS - Sistema Avanzado de Gestion de Registros Medicos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="/static/css/dashboard-styles.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- LOADING OVERLAY -->
+        <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p>Cargando datos...</p>
+            </div>
+        </div>
+
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <span class="top-bar-kicker">OC 28 Delegacional</span>
+                <h1>Panel de Registros Medicos</h1>
+                <p>Seguimiento operativo por unidad medica y prestador</p>
+            </div>
+            <button class="mobile-filter-toggle" id="mobileFiltersBtn" type="button">
+                Filtros
+            </button>
+            <div class="top-bar-stats">
+                <div class="top-stat">
+                    <span class="top-stat-value" id="totalRegistros">...</span>
+                    <span class="top-stat-label">Registros Totales</span>
+                </div>
+                <div class="top-stat">
+                    <span class="top-stat-value" id="registrosFiltrados">...</span>
+                    <span class="top-stat-label">Filtrados</span>
+                </div>
+                <div class="top-stat">
+                    <span class="top-stat-value" id="totalPrestadores">...</span>
+                    <span class="top-stat-label">Prestadores</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar">
+            <div class="sidebar-title-row">
+                <h3>Filtros de busqueda</h3>
+                <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button">Cerrar</button>
+            </div>
+            <div class="filter-group">
+                <label>Clave Acción</label>
+                <input type="text" id="codigoUp" placeholder="Ej: UP96">
+            </div>
+            <div class="filter-group">
+                <label>NSS</label>
+                <input type="text" id="nss" placeholder="11 dígitos">
+            </div>
+            <div class="filter-group">
+                <label>Agregado</label>
+                <input type="text" id="agregado" placeholder="Ej: 01">
+            </div>
+            <div class="filter-group">
+                <label for="umf">UMF</label>
+                <select id="umf" class="filter-input">
+                    <option value="">Todas las UMF</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="servicio">Servicio</label>
+                <select id="servicio" class="filter-input">
+                    <option value="">Todos los Servicios</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Periodo</label>
+                <select id="periodo">
+                    <option value="">Todos los Periodos</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Mes</label>
+                <select id="mes">
+                    <option value="">Todos los Meses</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Año</label>
+                <select id="anio">
+                    <option value="">Todos los Años</option>
+                </select>
+            </div>
+
+            <!-- NUEVOS FILTROS AVANZADOS -->
+            <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gris-claro);">
+            <h4 style="color: var(--color-principal); margin: 0.5rem 0; font-size: 0.9rem;">Filtros clinicos</h4>
+
+            <div class="filter-group">
+                <label>Glucosa (mg/dL)</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <input type="number" id="glucosa_min" placeholder="Mín" style="padding: 0.5rem;">
+                    <input type="number" id="glucosa_max" placeholder="Máx" style="padding: 0.5rem;">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Presión Sistólica (mmHg)</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <input type="number" id="presion_min" placeholder="Mín" style="padding: 0.5rem;">
+                    <input type="number" id="presion_max" placeholder="Máx" style="padding: 0.5rem;">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Edad (años)</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <input type="number" id="edad_min" placeholder="Mín" style="padding: 0.5rem;">
+                    <input type="number" id="edad_max" placeholder="Máx" style="padding: 0.5rem;">
+                </div>
+            </div>
+
+            <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gris-claro);">
+            <h4 style="color: var(--color-principal); margin: 0.5rem 0; font-size: 0.9rem;">Filtros operativos</h4>
+
+            <div class="filter-group">
+                <label>Sexo</label>
+                <select id="sexo">
+                    <option value="">Todos</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Turno</label>
+                <select id="turno">
+                    <option value="">Todos los Turnos</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Equipo</label>
+                <select id="equipo">
+                    <option value="">Todos los Equipos</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Consultorio</label>
+                <select id="consultorio">
+                    <option value="">Todos los Consultorios</option>
+                </select>
+            </div>
+
+            <button class="btn-filter" onclick="aplicarFiltros()">Aplicar filtros</button>
+            <button class="btn-clear" onclick="limpiarFiltros()">Limpiar</button>
+
+            <hr style="margin: 1.5rem 0; border: none; border-top: 2px solid var(--gris-claro);">
+
+            <h4 style="color: var(--color-principal); margin-bottom: 1rem;">Descargas Excel</h4>
+
+            <button class="export-btn" style="width: 100%; margin-bottom: 0.8rem;" onclick="descargarReporteFiltrado()">
+                Reporte filtrado
+            </button>
+
+            <button class="export-btn" style="width: 100%;"
+                onclick="descargarDashboardEstadistico()">
+                Dashboard estadistico
+            </button>
+
+            <p style="font-size: 0.8rem; color: #666; margin-top: 0.8rem; line-height: 1.4;">
+                <b>Reporte Filtrado:</b> Excel completo con 3 hojas (requiere filtros activos).<br>
+                <b>Dashboard Estadístico:</b> Solo estadísticas visuales (siempre disponible).
+            </p>
+        </aside>
+
+        <main class="main-content">
+            <div class="cards-grid" id="metricsCards">
+                <div class="metric-card">
+                    <div class="metric-card-icon">⏳</div>
+                    <div class="metric-card-value">...</div>
+                    <div class="metric-card-label">Cargando...</div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE GRÁFICAS DELEGACIONALES -->
+            <div class="analysis-container">
+                <div class="analysis-header">
+                    <h2>Analisis Delegacional</h2>
+                </div>
+                <div class="charts-delegacional">
+                    <div class="chart-container chart-umf-wide">
+                        <h4>Registros por UMF</h4>
+                        <canvas id="chartUmfDelegacional"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-delegacional charts-delegacional-spaced">
+                    <div class="chart-container chart-container-compact">
+                        <h4>Registros por UMF - SIMF</h4>
+                        <canvas id="chartUmfSIMF"></canvas>
+                    </div>
+                    <div class="chart-container chart-container-compact">
+                        <h4>Registros por UMF - RAIS</h4>
+                        <canvas id="chartUmfRAIS"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-delegacional charts-delegacional-spaced">
+                    <div class="chart-container chart-container-medium">
+                        <h4>Distribucion por equipo</h4>
+                        <canvas id="chartEquipoDelegacional"></canvas>
+                    </div>
+                    <div class="chart-container chart-container-medium">
+                        <h4>Evolucion mensual</h4>
+                        <canvas id="chartEvolucionMensual"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA DELEGACIONAL FILTRABLE -->
+            <div class="analysis-container">
+                <div class="analysis-header">
+                    <h2>Tabla delegacional de registros</h2>
+                    <button class="export-btn" onclick="exportarTablaDelegacional()">Exportar a Excel</button>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <input type="text" id="buscarTabla"
+                        placeholder="Buscar en tabla (nombre, NSS, clave accion, etc.)..."
+                        style="width: 100%; padding: 0.8rem; border: 2px solid var(--gris-claro); border-radius: 8px; font-size: 0.95rem;"
+                        onkeyup="filtrarTablaDelegacional()">
+                </div>
+                <div class="table-container" id="tablaDelegacionalContainer" style="overflow-x: auto;">
+                    <table class="data-table tabla-completa-scroll">
+                        <thead>
+                            <tr>
+                                <th>CvePresup</th>
+                                <th>Fecha</th>
+                                <th>Servicio</th>
+                                <th>Matricula</th>
+                                <th>Prestador</th>
+                                <th>NSS</th>
+                                <th>Agregado</th>
+                                <th>Paciente</th>
+                                <th>Consultorio</th>
+                                <th>Turno</th>
+                                <th>Sexo</th>
+                                <th>Grupo</th>
+                                <th>Edad</th>
+                                <th>Peso</th>
+                                <th>Talla</th>
+                                <th>P.Sistólica</th>
+                                <th>P.Diastólica</th>
+                                <th>Glucosa</th>
+                                <th>Tipo Atención</th>
+                                <th>Descripción Acción</th>
+                                <th>Clave Acción</th>
+                                <th>Equipo</th>
+                                <th>UMF</th>
+                                <th>Periodo</th>
+                                <th>Mes</th>
+                                <th>Año</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDelegacionalBody">
+                            <tr>
+                                <td colspan="26" class="text-center">Cargando...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="paginacion" id="paginacionDelegacional" style="display:none;">
+                    <button onclick="paginaDelegacionalAnterior()">◀ Anterior</button>
+                    <span>Página <strong id="pageDelegacional">1</strong> de <strong
+                            id="totalPagesDelegacional">1</strong></span>
+                    <button onclick="paginaDelegacionalSiguiente()">Siguiente ▶</button>
+                </div>
+            </div>
+
+            <!-- ANÁLISIS POR PRESTADORES -->
+            <div class="analysis-container">
+                <div class="analysis-header">
+                    <h2>Analisis de prestadores</h2>
+                    <div class="view-toggle">
+                        <button class="view-btn active" onclick="cambiarVista('grid')">Vista tarjetas</button>
+                        <button class="view-btn" onclick="cambiarVista('table')">Vista tabla</button>
+                        <button class="view-btn" onclick="cambiarVista('charts')">Vista graficas</button>
+                    </div>
+                </div>
+
+                <!-- Vista Grid con barra de búsqueda -->
+                <div id="vistaGridWrapper" style="display:block;">
+                    <div style="margin-bottom: 1rem;">
+                        <input type="text" id="buscarPrestadorGrid"
+                            placeholder="Buscar prestador por nombre o matricula..."
+                            style="width: 100%; padding: 0.8rem; border: 2px solid var(--gris-claro); border-radius: 8px; font-size: 0.95rem;"
+                            onkeyup="filtrarPrestadores()">
+                    </div>
+                    <div id="vistaGrid" class="prestadores-grid">
+                        <div class="loading-container">
+                            <div class="loading-spinner"></div>
+                            <p>Cargando prestadores...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista Tabla -->
+                <div id="vistaTable" style="display:none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <input type="text" id="buscarPrestador"
+                            placeholder="Buscar prestador por nombre o matricula..."
+                            style="flex: 1; padding: 0.8rem; margin-right: 1rem; border: 2px solid var(--gris-claro); border-radius: 8px; font-size: 0.95rem;"
+                            onkeyup="filtrarPrestadores()">
+                        <button class="export-btn" onclick="exportarTablaPrestadores()">Exportar a Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Prestador</th>
+                                    <th>Matrícula</th>
+                                    <th>Registros</th>
+                                    <th>Claves Acción</th>
+                                    <th>Meses Activos</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPrestadores">
+                                <tr>
+                                    <td colspan="6" class="text-center">Cargando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="vistaCharts" style="display:none;">
+                    <div class="chart-container" style="overflow: visible; padding: 20px 0;">
+                        <h4>Distribucion de prestadores por registros</h4>
+                        <div style="border: 1px solid var(--gris-claro); border-radius: 8px; padding: 1rem;">
+                            <canvas id="chartPrestadores"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA DE PACIENTE INDIVIDUAL -->
+            <div id="vistaPaciente" class="analysis-container" style="display:none;">
+                <div class="analysis-header">
+                    <h2>Informacion del paciente</h2>
+                    <button class="export-btn" onclick="exportarDatosPaciente()">Exportar a Excel</button>
+                </div>
+
+                <div class="paciente-info-grid">
+                    <div class="paciente-info-card">
+                        <label>NSS</label>
+                        <span id="pacienteNSS">-</span>
+                    </div>
+                    <div class="paciente-info-card">
+                        <label>Agregado</label>
+                        <span id="pacienteAgregado">-</span>
+                    </div>
+                    <div class="paciente-info-card">
+                        <label>Nombre</label>
+                        <span id="pacienteNombre">-</span>
+                    </div>
+                    <div class="paciente-info-card">
+                        <label>Sexo</label>
+                        <span id="pacienteSexo">-</span>
+                    </div>
+                    <div class="paciente-info-card">
+                        <label>Edad</label>
+                        <span id="pacienteEdad">-</span>
+                    </div>
+                    <div class="paciente-info-card">
+                        <label>Unidad Médica</label>
+                        <span id="pacienteUMF">-</span>
+                    </div>
+                </div>
+
+                <div class="paciente-stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="pacienteTotalRegistros">0</div>
+                        <div class="stat-label">Registros</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="pacienteMeses">0</div>
+                        <div class="stat-label">Meses</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="pacientePrestadores">0</div>
+                        <div class="stat-label">Prestadores</div>
+                    </div>
+                </div>
+
+                <!-- CARDS DE ESTADÍSTICAS POR EQUIPO Y ACCIONES -->
+                <div class="paciente-equipo-stats">
+                    <div class="equipo-card">
+                        <h4>Acciones por mes - SIMF</h4>
+                        <div id="accionesSIMF" class="acciones-list"></div>
+                    </div>
+                    <div class="equipo-card">
+                        <h4>Acciones por mes - RAIS</h4>
+                        <div id="accionesRAIS" class="acciones-list"></div>
+                    </div>
+                    <div class="equipo-card card-wide">
+                        <h4>Todas las acciones</h4>
+                        <input type="text" id="buscarAccion" placeholder="Buscar acción por código o descripción..."
+                            class="search-acciones" onkeyup="filtrarAcciones()">
+                        <div id="todasAcciones" class="acciones-todas-list"></div>
+                    </div>
+                </div>
+
+                <div class="paciente-timeline">
+                    <h3>Timeline de servicios</h3>
+                    <input type="text" id="buscarTimeline" placeholder="Buscar en timeline..."
+                        class="search-timeline" onkeyup="filtrarTimeline()">
+                    <div id="timelinePaciente"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DE DETALLES -->
+    <div class="modal" id="modalDetalles">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalNombrePrestador">-</h2>
+                    <p>Matrícula: <span id="modalMatricula">-</span></p>
+                </div>
+                <button class="modal-close" onclick="cerrarModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" onclick="cambiarTab('resumen')"><i class="fa-solid fa-chart-column"></i> Resumen</button>
+                    <button class="tab-btn" onclick="cambiarTab('claves')"><i class="fa-solid fa-key"></i> Claves de accion</button>
+                    <button class="tab-btn" onclick="cambiarTab('servicios')"><i class="fa-solid fa-hospital"></i> Servicios</button>
+                    <button class="tab-btn" onclick="cambiarTab('acciones')"><i class="fa-solid fa-calendar-days"></i> Acciones</button>
+                    <button class="tab-btn" onclick="cambiarTab('registros')"><i class="fa-solid fa-table-list"></i> Registros</button>
+                </div>
+
+                <div id="tabResumen" class="tab-content active">
+                    <div class="detail-grid" id="detalleResumen"></div>
+                    <div class="chart-container">
+                        <h4>Distribucion mensual de registros</h4><canvas id="chartMensual" height="80"></canvas>
+                    </div>
+                </div>
+
+                <div id="tabClaves" class="tab-content">
+                    <div class="detail-grid">
+                        <div class="detail-card">
+                            <h4>Todas las claves de accion</h4>
+                            <input type="text" id="buscarClaveAccion" class="claves-search" placeholder="Buscar clave o porcentaje..."
+                                oninput="filtrarClavesAccion()">
+                            <div class="detail-list" id="listaClaves"></div>
+                        </div>
+                        <div class="detail-card">
+                            <h4>Distribucion por clave</h4>
+                            <div style="max-height: 400px; overflow-y: auto;">
+                                <canvas id="chartClaves"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabServicios" class="tab-content">
+                    <div class="dropdown-section">
+                        <h4>Selecciona un mes para ver servicios detallados</h4>
+                        <select class="dropdown-select" id="selectMes" onchange="mostrarServiciosMes(this.value)">
+                            <option value="">-- Selecciona un mes --</option>
+                        </select>
+                    </div>
+                    <div id="serviciosPorMes" class="dropdown-content"></div>
+                    <div class="detail-grid">
+                        <div class="detail-card">
+                            <h4>Top servicios globales</h4>
+                            <div class="detail-list" id="listaServicios"></div>
+                        </div>
+                        <div class="detail-card">
+                            <h4>Comportamiento por periodo</h4>
+                            <div class="detail-list" id="listaPeriodos"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabAcciones" class="tab-content">
+                    <div style="background: #f8fafc; border: 1px solid #dbe2ea; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="color: #475569; margin: 0; font-size: 0.9rem;">
+                            <strong>Pacientes unicos</strong> identificados por NSS + Agregado en el mismo mes/anio
+                        </p>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Periodo</th>
+                                    <th>Pacientes unicos</th>
+                                    <th>Total acciones</th>
+                                    <th>Promedio</th>
+                                    <th>Diferencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPrestadorAcciones">
+                                <tr>
+                                    <td colspan="5" class="text-center">Selecciona un prestador...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tabRegistros" class="tab-content">
+                    <button class="export-btn" onclick="exportarRegistrosPrestador()"
+                        title="Exporta los registros del prestador" style="margin-bottom: 1rem;">
+                        Exportar a Excel
+                    </button>
+                    <div class="table-container" style="overflow-x: auto;">
+                        <table class="data-table tabla-completa-scroll">
+                            <thead>
+                                <tr>
+                                    <th>CvePresup</th>
+                                    <th>Fecha</th>
+                                    <th>Servicio</th>
+                                    <th>Matricula</th>
+                                    <th>NSS</th>
+                                    <th>Agregado</th>
+                                    <th>Paciente</th>
+                                    <th>Consultorio</th>
+                                    <th>Turno</th>
+                                    <th>Sexo</th>
+                                    <th>Grupo</th>
+                                    <th>Edad</th>
+                                    <th>Peso</th>
+                                    <th>Talla</th>
+                                    <th>P.Sist.</th>
+                                    <th>P.Diast.</th>
+                                    <th>Glucosa</th>
+                                    <th>Tipo Atenc.</th>
+                                    <th>Desc. Acción</th>
+                                    <th>Clave Acción</th>
+                                    <th>Equipo</th>
+                                    <th>UMF</th>
+                                    <th>Periodo</th>
+                                    <th>Mes</th>
+                                    <th>Año</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaRegistrosModal"></tbody>
+                        </table>
+                    </div>
+                    <div class="paginacion" id="paginacionModal" style="margin-top:1rem;display:none;">
+                        <button onclick="paginaModalAnterior()">◀ Anterior</button>
+                        <span>Página <strong id="pageModal">1</strong> de <strong id="totalPagesModal">1</strong></span>
+                        <button onclick="paginaModalSiguiente()">Siguiente ▶</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PACIENTES POR PERIODO -->
+    <div class="modal" id="modalPacientesPeriodo">
+        <div class="modal-content" style="max-width: 95%; max-height: 90vh;">
+            <div class="modal-header">
+                <div>
+                    <h2 id="tituloModalPacientes">Pacientes del periodo</h2>
+                    <p style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.88); margin-top: 0.5rem;">
+                        Prestador: <span id="prestadorPacientes" style="font-weight: 700; color: #ffffff;"></span>
+                    </p>
+                </div>
+                <button class="modal-close" onclick="cerrarModalPacientes()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="pacientes-toolbar">
+                    <button class="export-btn" onclick="exportarPacientesPeriodo()">
+                        Exportar a Excel
+                    </button>
+                    <input type="text" id="buscarPacientesPeriodo" class="claves-search pacientes-search"
+                        placeholder="Buscar por NSS, paciente, sexo, edad o UMF..." oninput="filtrarPacientesPeriodo()">
+                    <span id="pacientesPeriodoResumen" class="pacientes-resumen"></span>
+                </div>
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>NSS - Agregado</th>
+                                <th>Paciente</th>
+                                <th>Sexo</th>
+                                <th>Edad</th>
+                                <th>UMF</th>
+                                <th>Total acciones</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPacientesPeriodo">
+                            <tr>
+                                <td colspan="7" class="text-center">Cargando...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Contenedor para tabla detallada expandible -->
+                <div id="detalleRegistrosPaciente"
+                    style="display: none; margin-top: 2rem; background: #f8fafc; border: 1px solid #dbe2ea; padding: 1.5rem; border-radius: 8px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0;">Detalle de registros - todas las columnas</h3>
+                        <button onclick="cerrarDetallePaciente()"
+                            style="background: #006341; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">
+                            Cerrar Detalle
+                        </button>
+                    </div>
+                    <div class="table-container" style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                        <table class="data-table tabla-completa-scroll" style="font-size: 0.85rem;">
+                            <thead>
+                                <tr>
+                                    <th>CvePresup</th>
+                                    <th>Fecha</th>
+                                    <th>Servicio</th>
+                                    <th>Matrícula</th>
+                                    <th>Prestador</th>
+                                    <th>NSS</th>
+                                    <th>Agregado</th>
+                                    <th>Paciente</th>
+                                    <th>Consultorio</th>
+                                    <th>Turno</th>
+                                    <th>Sexo</th>
+                                    <th>Grupo</th>
+                                    <th>Edad</th>
+                                    <th>Peso</th>
+                                    <th>Talla</th>
+                                    <th>P.Sist.</th>
+                                    <th>P.Diast.</th>
+                                    <th>Glucosa</th>
+                                    <th>Tipo Atención</th>
+                                    <th>Desc. Acción</th>
+                                    <th>Clave Acción</th>
+                                    <th>Equipo</th>
+                                    <th>UMF</th>
+                                    <th>Periodo</th>
+                                    <th>Mes</th>
+                                    <th>Año</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDetalleRegistros">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/export.js') }}?v=20251202"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=20251202"></script>
+</body>
+
+</html>

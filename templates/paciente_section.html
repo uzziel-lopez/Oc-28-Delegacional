@@ -1,0 +1,54 @@
+<!-- VISTA DE PACIENTE INDIVIDUAL -->
+<div id="vistaPaciente" class="analysis-container" style="display:none;">
+    <div class="analysis-header">
+        <h2>Informacion del paciente</h2>
+        <button class="export-btn" onclick="exportarDatosPaciente()">Exportar a Excel</button>
+    </div>
+
+    <div class="paciente-info-grid">
+        <div class="paciente-info-card">
+            <label>NSS</label>
+            <span id="pacienteNSS">-</span>
+        </div>
+        <div class="paciente-info-card">
+            <label>Agregado</label>
+            <span id="pacienteAgregado">-</span>
+        </div>
+        <div class="paciente-info-card">
+            <label>Nombre</label>
+            <span id="pacienteNombre">-</span>
+        </div>
+        <div class="paciente-info-card">
+            <label>Sexo</label>
+            <span id="pacienteSexo">-</span>
+        </div>
+        <div class="paciente-info-card">
+            <label>Edad</label>
+            <span id="pacienteEdad">-</span>
+        </div>
+        <div class="paciente-info-card">
+            <label>Unidad Médica</label>
+            <span id="pacienteUMF">-</span>
+        </div>
+    </div>
+
+    <div class="paciente-stats">
+        <div class="stat-box">
+            <div class="stat-value" id="pacienteTotalRegistros">0</div>
+            <div class="stat-label">Registros</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" id="pacienteMeses">0</div>
+            <div class="stat-label">Meses</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" id="pacientePrestadores">0</div>
+            <div class="stat-label">Prestadores</div>
+        </div>
+    </div>
+
+    <div class="paciente-timeline">
+        <h3>Timeline de servicios</h3>
+        <div id="timelinePaciente"></div>
+    </div>
+</div>

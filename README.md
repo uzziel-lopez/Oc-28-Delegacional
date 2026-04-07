@@ -67,6 +67,27 @@ python3 app.py
 
 `http://localhost:8081`
 
+## Capturas
+
+### Vista general
+
+![Inicio](docs/images/Inicio.png)
+![Graficas delegacionales](docs/images/Inicio_graficas.png)
+![Tabla delegacional](docs/images/Tabla_Delegacional_Inicio.png)
+
+### Analisis por prestador
+
+![Analisis prestadores](docs/images/Analisis_Prestadores_Inicio.png)
+![Grafica prestadores](docs/images/Analisis_Prestadores_Grafica.png)
+![Modal resumen prestador](docs/images/Modal_Prestador_Resumen.png)
+
+### Reportes y exportaciones
+
+![Generacion reporte](docs/images/Gen_Report_Excel.png)
+![Reporte Excel 1](docs/images/Reportes_Excel_1.png)
+![Reporte Excel 2](docs/images/Reportes_Excel_2.png)
+![Reporte Excel 3](docs/images/Reportes_Excel_3.png)
+
 ## Estructura del proyecto
 
 ```text
